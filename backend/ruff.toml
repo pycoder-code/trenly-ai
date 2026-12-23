@@ -1,0 +1,5 @@
+extend = "../ruff.toml"
+src = [".."]
+
+[lint.per-file-ignores]
+"**/migrations/*.py" = ["RUF012"]

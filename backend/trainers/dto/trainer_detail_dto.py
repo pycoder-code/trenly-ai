@@ -5,7 +5,6 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class TrainerDetailDto:
-    """Чьё имя прочитать и с какого хоста открыть фото."""
+    """Идентификатор текущего тренера."""
 
     trainer_id: int
-    origin: str

@@ -1,44 +1,28 @@
 <script setup lang="ts">
 import InputText from "primevue/inputtext";
-import { computed, onMounted, ref } from "vue";
-import { RouterLink, useRouter } from "vue-router";
+import type { components } from "api-client";
+import { computed, ref } from "vue";
+import { RouterLink } from "vue-router";
 
 import { clientCountLabel, clientName, visibleClients } from "../cabinet";
-import type { NameParts } from "../cabinet";
 import CabinetHeader from "../components/CabinetHeader.vue";
 import SiteFooter from "../components/SiteFooter.vue";
+import { useCabinet } from "../composables/useCabinet";
 import { useAuthStore } from "../stores/useAuthStore";
 
-type ClientRow = NameParts & { id: number };
-
 const auth = useAuthStore();
-const router = useRouter();
-const trainer = ref<{ first_name: string; last_name: string; photo: string | null } | null>(null);
-const rows = ref<ClientRow[]>([]);
+const rows = ref<components["schemas"]["Client"][]>([]);
 const query = ref("");
 const ready = ref(false);
-
 const shown = computed(() => visibleClients(rows.value, query.value));
 
-async function leave() {
-  auth.logout();
-  await router.push({ name: "HomeView" });
-}
-
-onMounted(async () => {
-  const trainerResult = await auth.loadTrainer();
-  if (trainerResult.response.status !== 200 || !trainerResult.data) {
-    await leave();
-    return;
+const { trainer, failed, load, leave } = useCabinet(async () => {
+  const result = await auth.loadClients();
+  if (result.data) {
+    rows.value = result.data;
+    ready.value = true;
   }
-  trainer.value = trainerResult.data;
-  const clientsResult = await auth.loadClients();
-  if (clientsResult.response.status !== 200 || !clientsResult.data) {
-    await leave();
-    return;
-  }
-  rows.value = clientsResult.data;
-  ready.value = true;
+  return result.response;
 });
 </script>
 
@@ -49,9 +33,14 @@ onMounted(async () => {
       :first-name="trainer.first_name"
       :last-name="trainer.last_name"
       :photo="trainer.photo"
+      :invite-link="trainer.invite_link"
       @logout="leave"
     />
-    <main v-if="ready" class="content">
+    <main v-if="failed" class="content" role="alert">
+      <p>Не удалось загрузить данные кабинета.</p>
+      <button type="button" @click="load">Повторить</button>
+    </main>
+    <main v-else-if="ready" class="content">
       <RouterLink class="back" :to="{ name: 'DashboardView' }">← На дашборд</RouterLink>
       <h1>Список клиентов</h1>
       <p class="lead">Все ваши клиенты в одном списке.</p>

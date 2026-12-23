@@ -137,3 +137,29 @@ describe("useAuthStore", () => {
     expect(auth.accessToken).toBe("next-access");
   });
 });
+
+it("обновляет пару один раз при двух одновременных 401", async () => {
+  localStorage.setItem(refreshStorageKey, "refresh");
+  const auth = useAuthStore();
+  auth.accessToken = "expired";
+  get
+    .mockResolvedValueOnce({ response: jsonResponse(401, {}) })
+    .mockResolvedValueOnce({ response: jsonResponse(401, {}) })
+    .mockResolvedValue({ response: jsonResponse(200, {}) });
+  post.mockResolvedValue({ response: jsonResponse(201, {}), data: { access_token: "next", refresh_token: "new" } });
+  const results = await Promise.all([auth.loadClients(), auth.loadTrainer()]);
+  expect(results.map((item) => item.response.status)).toEqual([200, 200]);
+  expect(post).toHaveBeenCalledTimes(1);
+  expect(get).toHaveBeenCalledTimes(4);
+});
+
+it("не восстанавливает сессию после выхода во время обновления", async () => {
+  localStorage.setItem(refreshStorageKey, "refresh");
+  const auth = useAuthStore();
+  post.mockResolvedValue({ response: jsonResponse(201, {}), data: { access_token: "next", refresh_token: "new" } });
+  const pending = auth.restore();
+  auth.logout();
+  expect(await pending).toBe(false);
+  expect(auth.accessToken).toBeNull();
+  expect(localStorage.getItem(refreshStorageKey)).toBeNull();
+});

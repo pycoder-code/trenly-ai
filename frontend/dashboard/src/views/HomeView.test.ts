@@ -138,3 +138,31 @@ describe("HomeView", () => {
     wrapper.unmount();
   });
 });
+
+it("при сбое восстановления позволяет повторить обмен", async () => {
+  localStorage.setItem("trenly-trainer-refresh-token", "refresh");
+  post.mockRejectedValueOnce(new TypeError("offline")).mockResolvedValueOnce({
+    response: jsonResponse(201, {}),
+    data: { access_token: "next", refresh_token: "new" },
+  });
+  const { wrapper, router } = await renderHome();
+  expect(localStorage.getItem("trenly-trainer-refresh-token")).toBe("refresh");
+  await wrapper.get('[role="alert"] a').trigger("click");
+  await flushPromises();
+  expect(router.currentRoute.value.name).toBe("DashboardView");
+  wrapper.unmount();
+});
+
+it("разрешает повторный вход после сетевого сбоя", async () => {
+  post.mockRejectedValueOnce(new TypeError("offline")).mockResolvedValueOnce({ response: jsonResponse(401, {}) });
+  const { wrapper } = await renderHome();
+  await wrapper.get("button").trigger("click");
+  const submit = document.querySelector<HTMLButtonElement>("button[type=submit]")!;
+  submit.click();
+  await flushPromises();
+  expect(document.body.textContent).toContain("Не удалось подключиться");
+  submit.click();
+  await flushPromises();
+  expect(post).toHaveBeenCalledTimes(2);
+  wrapper.unmount();
+});

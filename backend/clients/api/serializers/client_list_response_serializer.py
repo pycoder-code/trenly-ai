@@ -1,6 +1,7 @@
 """Ответ списка клиентов."""
 
 from drf_spectacular.utils import extend_schema_serializer
+from goals.api.serializers import GoalResponseSerializer
 from rest_framework import serializers
 
 
@@ -20,6 +21,7 @@ class ClientListResponseSerializer(serializers.Serializer):
         allow_null=True,
     )
     active = serializers.BooleanField(label='Активен')
+    goals = GoalResponseSerializer(many=True)
 
     def to_representation(self, instance):
         """Пустой телефон отдаёт как null."""

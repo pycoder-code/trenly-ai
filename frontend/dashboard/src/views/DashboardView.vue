@@ -1,28 +1,9 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
-import { useRouter } from "vue-router";
-
 import CabinetHeader from "../components/CabinetHeader.vue";
 import SiteFooter from "../components/SiteFooter.vue";
-import { useAuthStore } from "../stores/useAuthStore";
+import { useCabinet } from "../composables/useCabinet";
 
-const auth = useAuthStore();
-const router = useRouter();
-const trainer = ref<{ first_name: string; last_name: string; photo: string | null } | null>(null);
-
-async function leave() {
-  auth.logout();
-  await router.push({ name: "HomeView" });
-}
-
-onMounted(async () => {
-  const trainerResult = await auth.loadTrainer();
-  if (trainerResult.response.status !== 200 || !trainerResult.data) {
-    await leave();
-    return;
-  }
-  trainer.value = trainerResult.data;
-});
+const { trainer, failed, load, leave } = useCabinet();
 </script>
 
 <template>
@@ -32,9 +13,14 @@ onMounted(async () => {
       :first-name="trainer.first_name"
       :last-name="trainer.last_name"
       :photo="trainer.photo"
+      :invite-link="trainer.invite_link"
       @logout="leave"
     />
-    <main v-if="trainer" class="content">
+    <main v-if="failed" class="content" role="alert">
+      <p>Не удалось загрузить данные кабинета.</p>
+      <button type="button" @click="load">Повторить</button>
+    </main>
+    <main v-else-if="trainer" class="content">
       <h1>Сегодня</h1>
       <p class="lead">Клиенты, у которых сегодня тренировка.</p>
       <div class="empty">

@@ -11,6 +11,7 @@ const props = defineProps<{
   firstName: string;
   lastName: string;
   photo: string | null;
+  inviteLink: string;
 }>();
 
 const emit = defineEmits<{
@@ -83,7 +84,7 @@ function openInvite() {
       <button type="button" class="invite" @click="openInvite">Пригласить нового клиента</button>
     </nav>
     <button v-if="menuOpen" type="button" class="mask" aria-label="Закрыть меню" @click="closeMenu" />
-    <InviteDialog v-model:open="inviteOpen" />
+    <InviteDialog v-model:open="inviteOpen" :invite-link="inviteLink" />
   </header>
 </template>
 

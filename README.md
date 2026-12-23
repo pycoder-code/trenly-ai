@@ -49,7 +49,7 @@ trenly-ai/
 ├── openspec/      функциональные требования и изменения в работе
 ├── backend/       Django: API, интеграции, админка
 ├── frontend/      Vue: кабинет тренера, оболочка Mini App и клиент API
-├── tg_bot/        aiogram 3 и aiogram_dialog 2: чат клиента (зависимости; диалоги — с E2.3, ADR 0006)
+├── tg_bot/        aiogram 3 и aiogram_dialog 2: подключение клиента в Telegram
 ├── templates/     шаблоны документов
 └── AGENTS.md      правила для ИИ-агентов
 ```
@@ -75,16 +75,25 @@ uv run python manage.py runserver
 Приложение слушает http://127.0.0.1:8000. `GET /api/health/` возвращает `{"status": "ok"}`, `GET /api/schema/` —
 документ OpenAPI. Админка: http://127.0.0.1:8000/admin/.
 
-Зависимости бота ставятся отдельно, тем же интерпретатором Python 3.14:
+## Локальный запуск Telegram-бота
+
+Боту нужны запущенные Django и Redis. Из корня репозитория:
 
 ```bash
 cd tg_bot
 uv sync
+cp .env.example .env
 ```
 
-Прямые зависимости — `aiogram[redis]` 3.31 и `aiogram_dialog` 2.6.0: фреймворк бота, клиент Redis для шага диалога и
-окна диалога ([ADR 0006](docs/architecture/adr/0006-telegram-bot-aiogram.md)). Вызовы внутреннего API Django появятся
-вместе с кодом бота.
+В `tg_bot/.env` задайте `TELEGRAM_BOT_TOKEN` и тот же `BOT_SERVICE_TOKEN`, что в `backend/.env`. Для ссылки из кабинета
+задайте `TELEGRAM_BOT_USERNAME` в `backend/.env`. Запустите бота из каталога `tg_bot`:
+
+```bash
+uv run --env-file .env python bot.py
+```
+
+Миграции Django заполняют каталог стандартными целями. В Django Admin можно управлять каталогом и активностью целей.
+При отсутствии активных целей анкета останавливается на выборе целей. [Контракт API бота](docs/api/README.md)
 
 ## Локальный запуск Mini App
 

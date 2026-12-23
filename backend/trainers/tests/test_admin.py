@@ -1,13 +1,17 @@
 """Админка тренеров."""
 
+from unittest.mock import patch
+
 from clients.models import Client
 from django.contrib.auth.hashers import check_password, make_password
 from django.contrib.auth.models import User
 from django.core.files.storage import storages
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db import transaction
 from django.test import TestCase
 
 from trainers.models import Trainer
+from trainers.services.trainer_invite_token_service import TrainerInviteTokenService
 
 PASSWORD = 'Cabinet-pass-1'
 
@@ -21,6 +25,7 @@ def create_trainer(phone='+79991234567', first_name='Иван', last_name='Пе�
         last_name=last_name,
         photo=kwargs.get('photo', ''),
         status=kwargs.get('status', Trainer.Status.ACTIVE),
+        invite_token=kwargs['invite_token'] if 'invite_token' in kwargs else TrainerInviteTokenService().run(),
     )
 
 
@@ -64,6 +69,7 @@ class TrainerAdminTests(TestCase):
         self.assertFalse(trainer.photo)
         self.assertTrue(check_password(PASSWORD, trainer.password))
         self.assertNotEqual(trainer.password, PASSWORD)
+        self.assertRegex(trainer.invite_token, r'^[A-Za-z0-9]{6}$')
 
     def test_create_with_photo(self):
         """Имя фото выбирает хранилище Django."""
@@ -87,6 +93,25 @@ class TrainerAdminTests(TestCase):
         with storage.open(trainer.photo.name) as stored:
             self.assertEqual(stored.read(), b'first-photo')
 
+    def test_rollback_keeps_previous_photo(self):
+        """Откат очистки фото сохраняет файл и ссылку на него."""
+        photo = SimpleUploadedFile('trainer-rollback.jpg', b'photo', content_type='image/jpeg')
+        trainer = create_trainer(photo=photo)
+        previous = trainer.photo.name
+        with self.captureOnCommitCallbacks(execute=True) as callbacks, transaction.atomic():
+            response = self.client.post(
+                f'/admin/trainers/trainer/{trainer.pk}/change/',
+                self._change_data(trainer, **{'photo-clear': 'on'}),
+            )
+            self.assertEqual(response.status_code, 302)
+            trainer.refresh_from_db()
+            self.assertFalse(trainer.photo)
+            transaction.set_rollback(True)
+        self.assertFalse(callbacks)
+        trainer.refresh_from_db()
+        self.assertEqual(trainer.photo.name, previous)
+        self.assertTrue(trainer.photo.storage.exists(previous))
+
     def test_replace_photo(self):
         """Новый файл заменяет фото тренера."""
         trainer = create_trainer()
@@ -95,10 +120,14 @@ class TrainerAdminTests(TestCase):
         change_url = f'/admin/trainers/trainer/{trainer.pk}/change/'
         saved = self.client.post(change_url, self._change_data(trainer, photo=first))
         self.assertEqual(saved.status_code, 302)
-        replaced = self.client.post(change_url, self._change_data(trainer, photo=second))
+        with self.captureOnCommitCallbacks(execute=True):
+            replaced = self.client.post(change_url, self._change_data(trainer, photo=second))
+            self.assertTrue(storages['trainer_photos'].exists('trainer-replace.jpg'))
         self.assertEqual(replaced.status_code, 302)
+        token = trainer.invite_token
         trainer.refresh_from_db()
         self.assertEqual(trainer.photo, 'trainer-replace.png')
+        self.assertEqual(trainer.invite_token, token)
         storage = storages['trainer_photos']
         self.assertFalse(storage.exists('trainer-replace.jpg'))
         with storage.open(trainer.photo.name) as stored:
@@ -110,6 +139,33 @@ class TrainerAdminTests(TestCase):
         response = self.post_trainer('+79991234567', first_name='Мария', last_name='Иванова')
         self.assertEqual(response.status_code, 200)
         self.assertEqual(Trainer.objects.count(), 1)
+
+    def test_two_trainers_receive_different_invite_tokens(self):
+        """У двух новых тренеров разные коды приглашения."""
+        self.post_trainer('+79991234567')
+        self.post_trainer('+79990000001', first_name='Мария', last_name='Иванова')
+        tokens = list(Trainer.objects.values_list('invite_token', flat=True))
+        self.assertEqual(len(tokens), 2)
+        self.assertEqual(len(set(tokens)), 2)
+        for token in tokens:
+            self.assertRegex(token, r'^[A-Za-z0-9]{6}$')
+
+    def test_create_retries_taken_invite_token(self):
+        """При занятом коде новый тренер получает следующий свободный код."""
+        create_trainer(invite_token='Taken1', status=Trainer.Status.BLOCKED)
+        with patch.object(TrainerInviteTokenService, 'new_invite_token', side_effect=['Taken1', 'Free01']):
+            response = self.post_trainer('+79990000001')
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(Trainer.objects.get(phone='+79990000001').invite_token, 'Free01')
+
+    def test_form_does_not_ask_for_invite_token(self):
+        """Форма создания и правки не содержит код приглашения."""
+        trainer = create_trainer()
+        add_form = self.client.get('/admin/trainers/trainer/add/')
+        change_form = self.client.get(f'/admin/trainers/trainer/{trainer.pk}/change/')
+        self.assertNotContains(add_form, 'invite_token')
+        self.assertNotContains(change_form, 'invite_token')
 
     def test_list_shows_status_and_client_count(self):
         """Список показывает статус и число клиентов."""
@@ -153,6 +209,7 @@ class TrainerAdminTests(TestCase):
     def test_block_and_unblock(self):
         """Администратор блокирует и снова открывает тренера."""
         trainer = create_trainer()
+        token = trainer.invite_token
         change_url = f'/admin/trainers/trainer/{trainer.pk}/change/'
         blocked = self.client.post(
             change_url,
@@ -183,6 +240,7 @@ class TrainerAdminTests(TestCase):
         self.assertEqual(unblocked.status_code, 302)
         trainer.refresh_from_db()
         self.assertEqual(trainer.status, Trainer.Status.ACTIVE)
+        self.assertEqual(trainer.invite_token, token)
 
     def _change_data(self, trainer, **extra):
         """Поля формы существующего тренера без смены пароля."""

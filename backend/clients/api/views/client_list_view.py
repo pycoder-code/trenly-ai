@@ -1,10 +1,10 @@
 """Список клиентов кабинета."""
 
+from config.authentication.trainer_token_authentication import TrainerTokenAuthentication
 from drf_spectacular.utils import extend_schema
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from trainers.api.authentication import TrainerTokenAuthentication
 
 from clients.api.serializers import ClientListResponseSerializer
 from clients.dto import ClientListDto

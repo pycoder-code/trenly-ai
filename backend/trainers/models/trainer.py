@@ -24,6 +24,7 @@ class Trainer(TimeStampedModel):
     first_name = models.CharField('имя', max_length=150)
     last_name = models.CharField('фамилия', max_length=150)
     photo = models.FileField('фото', storage=trainer_photo_storage, max_length=255, blank=True)
+    invite_token = models.CharField('код приглашения', max_length=6, unique=True)
     status = models.CharField(
         'статус',
         max_length=16,

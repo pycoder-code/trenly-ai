@@ -1,3 +1,4 @@
+import type { components } from "api-client";
 import { createApiClient } from "api-client";
 import { defineStore } from "pinia";
 import { ref } from "vue";
@@ -5,10 +6,7 @@ import { ref } from "vue";
 const refreshStorageKey = "trenly-trainer-refresh-token";
 const refusal = "Неверные учётные данные.";
 
-type TokenPair = {
-  access_token: string;
-  refresh_token: string;
-};
+type TokenPair = components["schemas"]["TrainerAuthResponse"];
 
 type CallResult<T> = {
   data?: T;
@@ -19,6 +17,7 @@ export const useAuthStore = defineStore("auth", () => {
   const accessToken = ref<string | null>(null);
   const refreshToken = ref<string | null>(localStorage.getItem(refreshStorageKey));
   const client = createApiClient("", () => accessToken.value);
+  let session = 0;
   let pendingRestore: Promise<boolean> | null = null;
 
   function persist(pair: TokenPair) {
@@ -28,19 +27,16 @@ export const useAuthStore = defineStore("auth", () => {
   }
 
   function logout() {
+    session++;
+    pendingRestore = null;
     accessToken.value = null;
     refreshToken.value = null;
     localStorage.removeItem(refreshStorageKey);
   }
 
-  async function refusalDetail(response: Response) {
-    try {
-      const body: unknown = await response.clone().json();
-      if (body && typeof body === "object" && "detail" in body && typeof body.detail === "string" && body.detail) {
-        return body.detail;
-      }
-    } catch {
-      // Тело отказа не JSON: остаётся общая фраза.
+  function refusalDetail(body: unknown) {
+    if (body && typeof body === "object" && "detail" in body && typeof body.detail === "string" && body.detail) {
+      return body.detail;
     }
     return refusal;
   }
@@ -48,49 +44,61 @@ export const useAuthStore = defineStore("auth", () => {
   async function login(phone: string, password: string) {
     const result = await client.POST("/api/access-tokens", { body: { phone, password } });
     if (result.response.status === 201 && result.data) {
+      session++;
+      pendingRestore = null;
       persist(result.data);
       return { ok: true as const };
     }
-    return { ok: false as const, detail: await refusalDetail(result.response) };
+    return {
+      ok: false as const,
+      detail: result.response.status >= 500 ? "Сервер недоступен. Попробуйте снова." : refusalDetail(result.error),
+    };
   }
 
   async function refresh() {
     if (!refreshToken.value) {
       return false;
     }
+    const current = session;
     const result = await client.POST("/api/refresh-tokens", {
       body: { refresh_token: refreshToken.value },
     });
+    if (current !== session) return false;
     if (result.response.status === 201 && result.data) {
       persist(result.data);
       return true;
     }
+    if (![400, 401, 403].includes(result.response.status)) throw new Error("Не удалось обновить сессию");
     logout();
     return false;
   }
 
-  function restore() {
-    if (accessToken.value) {
-      return Promise.resolve(true);
-    }
+  function renew() {
     if (!pendingRestore) {
-      pendingRestore = refresh().finally(() => {
-        pendingRestore = null;
+      const request = refresh().finally(() => {
+        if (pendingRestore === request) pendingRestore = null;
       });
+      pendingRestore = request;
     }
     return pendingRestore;
   }
 
+  function restore() {
+    return accessToken.value ? Promise.resolve(true) : renew();
+  }
+
   async function authorized<T>(run: () => Promise<CallResult<T>>) {
+    const current = session;
+    const token = accessToken.value;
     const first = await run();
-    if (first.response.status !== 401) {
+    if (current !== session || first.response.status !== 401) {
       return first;
     }
-    const renewed = await refresh();
-    if (!renewed) {
+    // Поздний 401 может относиться к уже заменённой паре.
+    if (token === accessToken.value && !(await renew())) {
       return first;
     }
-    return run();
+    return current === session ? run() : first;
   }
 
   function loadTrainer() {

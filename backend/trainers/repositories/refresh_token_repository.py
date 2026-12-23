@@ -25,7 +25,12 @@ class RefreshTokenRepository:
 
     def take(self, raw_secret: str) -> RefreshTokenEntity | None:
         """Забирает токен по секрету и тут же гасит его."""
-        row = RefreshToken.objects.select_related('trainer').filter(secret_hash=hash_refresh_secret(raw_secret)).first()
+        row = (
+            RefreshToken.objects.select_for_update(of=('self',))
+            .select_related('trainer')
+            .filter(secret_hash=hash_refresh_secret(raw_secret))
+            .first()
+        )
         if row is None:
             return None
         taken = self._to_entity(row)

@@ -5,18 +5,16 @@ import { createApp } from "vue";
 
 import App from "./App.vue";
 import { router } from "./router";
-import { useAuthStore } from "./stores/useAuthStore";
 import "./style.css";
 
 document.documentElement.classList.add("app-dark");
 
-async function start() {
+function start() {
   const app = createApp(App);
   app.config.errorHandler = (error) => {
     console.error(error);
   };
   app.use(createPinia());
-  await useAuthStore().restore();
   app.use(router);
   app.use(PrimeVue, {
     theme: {
@@ -29,4 +27,4 @@ async function start() {
   app.mount("#app");
 }
 
-void start();
+start();

@@ -10,7 +10,7 @@ from django.core.exceptions import ImproperlyConfigured
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Ключ из .env.example. Допустим только при DEBUG=1.
-LOCAL_INSECURE_SECRET_KEY = 'dev-only-insecure-secret-key'
+LOCAL_INSECURE_SECRET_KEY = 'dev-only-insecure-secret-key-for-local-use'
 
 
 def load_env_file(path: Path) -> None:
@@ -63,6 +63,9 @@ SECRET_KEY = os.environ.get('SECRET_KEY', LOCAL_INSECURE_SECRET_KEY)
 if not DEBUG and SECRET_KEY == LOCAL_INSECURE_SECRET_KEY:
     raise ImproperlyConfigured('Без DEBUG приложение не стартует с SECRET_KEY из примера. Задайте свой SECRET_KEY.')
 
+if not DEBUG and len(SECRET_KEY.encode()) < 32:
+    raise ImproperlyConfigured('Для подписи JWT задайте SECRET_KEY длиной не менее 32 байт.')
+
 ALLOWED_HOSTS = ['localhost', '127.0.0.1']
 
 INSTALLED_APPS = [
@@ -77,6 +80,7 @@ INSTALLED_APPS = [
     'config',
     'trainers',
     'clients',
+    'goals',
 ]
 
 MIDDLEWARE = [
@@ -170,6 +174,9 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+BOT_SERVICE_TOKEN = os.environ.get('BOT_SERVICE_TOKEN', '')
+TELEGRAM_BOT_USERNAME = os.environ.get('TELEGRAM_BOT_USERNAME', 'trenly_bot')
 
 REST_FRAMEWORK = {
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
