@@ -9,25 +9,21 @@ export function createDashboardRouter(history: RouterHistory = createWebHistory(
   const router = createRouter({
     history,
     routes: [
-      { path: "/", name: "HomeView", component: HomeView },
+      { path: "/", name: "HomeView", component: HomeView, meta: { public: true } },
       { path: "/dashboard", name: "DashboardView", component: DashboardView },
       { path: "/clients", name: "ClientListView", component: ClientListView },
     ],
   });
 
   router.beforeEach(async (to) => {
-    if (to.name !== "ClientListView" && to.name !== "DashboardView") {
-      return true;
-    }
     const auth = useAuthStore();
-    if (auth.accessToken) {
-      return true;
-    }
-    const restored = await auth.restore();
-    if (!restored) {
+    if (auth.accessToken || (to.meta.public && to.query.retry)) return true;
+    try {
+      if ((await auth.restore()) || to.meta.public) return true;
       return { name: "HomeView" };
+    } catch {
+      return { name: "HomeView", query: { retry: String(to.name) } };
     }
-    return true;
   });
 
   return router;

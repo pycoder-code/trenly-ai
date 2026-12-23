@@ -14,6 +14,7 @@ urlpatterns = [
     path('api/health/', health, name='health'),
     path('api/', include('trainers.api.urls')),
     path('api/', include('clients.api.urls')),
+    path('api/', include('goals.api.urls')),
 ]
 if settings.DEBUG:
     urlpatterns += static(settings.TRAINER_PHOTO_URL, document_root=settings.TRAINER_PHOTO_ROOT)

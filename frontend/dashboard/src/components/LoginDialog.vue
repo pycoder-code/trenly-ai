@@ -3,7 +3,7 @@ import Button from "primevue/button";
 import Dialog from "primevue/dialog";
 import InputText from "primevue/inputtext";
 import Password from "primevue/password";
-import { ref } from "vue";
+import { ref, watch } from "vue";
 import { useRouter } from "vue-router";
 
 import closeIcon from "../assets/login-close.svg";
@@ -19,17 +19,31 @@ const pending = ref(false);
 const auth = useAuthStore();
 const router = useRouter();
 
+watch(open, (visible) => {
+  if (!visible) {
+    password.value = "";
+    detail.value = "";
+  }
+});
+
 async function submit() {
   if (pending.value) {
     return;
   }
   pending.value = true;
   detail.value = "";
-  const result = await auth.login(phone.value, password.value);
-  pending.value = false;
-  if (!result.ok) {
-    detail.value = result.detail;
+  try {
+    const result = await auth.login(phone.value, password.value);
+
+    if (!result.ok) {
+      detail.value = result.detail;
+      return;
+    }
+  } catch {
+    detail.value = "Не удалось подключиться к серверу. Попробуйте снова.";
     return;
+  } finally {
+    pending.value = false;
   }
   open.value = false;
   await router.push({ name: "DashboardView" });

@@ -188,12 +188,17 @@ class TrainerDetailTests(TestCase):
 
     def test_own_name(self):
         """Активный тренер получает свои имя и фамилию."""
-        create_trainer(first_name='Иван', last_name='Петров')
+        trainer = create_trainer(first_name='Иван', last_name='Петров')
         response = self.client.get('/api/trainers/me', HTTP_AUTHORIZATION=f'Bearer {self._access_token()}')
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
             response.json(),
-            {'first_name': 'Иван', 'last_name': 'Петров', 'photo': None},
+            {
+                'first_name': 'Иван',
+                'last_name': 'Петров',
+                'photo': None,
+                'invite_link': f'https://t.me/trenly_bot?start={trainer.invite_token}',
+            },
         )
 
     def test_other_trainer_name_is_absent(self):
@@ -205,6 +210,17 @@ class TrainerDetailTests(TestCase):
         body = response.content.decode()
         self.assertNotIn('Мария', body)
         self.assertNotIn('Иванова', body)
+        ivan = Trainer.objects.get(phone='+79991234567')
+        maria = Trainer.objects.get(phone='+79990000001')
+        self.assertIn(ivan.invite_token, body)
+        self.assertNotIn(maria.invite_token, body)
+
+    def test_invite_link_repeats_for_the_same_trainer(self):
+        """Повторный запрос отдаёт ту же ссылку."""
+        create_trainer()
+        first = self.client.get('/api/trainers/me', HTTP_AUTHORIZATION=f'Bearer {self._access_token()}')
+        second = self.client.get('/api/trainers/me', HTTP_AUTHORIZATION=f'Bearer {self._access_token()}')
+        self.assertEqual(first.json()['invite_link'], second.json()['invite_link'])
 
     def test_response_includes_photo_url_and_omits_secrets(self):
         """Адрес фото есть. Телефон, пароль и статус в ответ не попадают."""
@@ -212,7 +228,7 @@ class TrainerDetailTests(TestCase):
         response = self.client.get('/api/trainers/me', HTTP_AUTHORIZATION=f'Bearer {self._access_token()}')
         self.assertEqual(response.status_code, 200)
         body = response.json()
-        self.assertEqual(set(body), {'first_name', 'last_name', 'photo'})
+        self.assertEqual(set(body), {'first_name', 'last_name', 'photo', 'invite_link'})
         photo_path = storages['trainer_photos'].url('face.jpg')
         self.assertEqual(body['photo'], f'http://testserver{photo_path}')
         raw = response.content.decode()
@@ -260,7 +276,7 @@ class TrainerDetailTests(TestCase):
         trainer = create_trainer(first_name='Иван', last_name='Петров')
         foreign = jwt.encode(
             {'sub': str(trainer.pk), 'exp': timezone.now() + timedelta(minutes=5)},
-            'other-secret',
+            'other-secret-for-signing-test-tokens',
             algorithm='HS256',
         )
         response = self.client.get('/api/trainers/me', HTTP_AUTHORIZATION=f'Bearer {foreign}')
@@ -320,6 +336,6 @@ class OpenApiTests(TestCase):
         response_schema = operation['responses']['200']['content']['application/json']['schema']
         component_name = response_schema['$ref'].rsplit('/', 1)[-1]
         properties = schema['components']['schemas'][component_name]['properties']
-        self.assertEqual(set(properties), {'first_name', 'last_name', 'photo'})
+        self.assertEqual(set(properties), {'first_name', 'last_name', 'photo', 'invite_link'})
         self.assertNotIn('phone', properties)
         self.assertTrue(properties['photo'].get('nullable'))

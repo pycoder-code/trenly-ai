@@ -38,6 +38,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/clients/create/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Создаёт клиента. */
+        post: operations["clients_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/goals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Все цели или пустой список. */
+        get: operations["goals_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/refresh-tokens": {
         parameters: {
             query?: never;
@@ -49,6 +83,23 @@ export interface paths {
         put?: never;
         /** @description Новая пара или отказ, если секрет недействителен. */
         post: operations["refresh_tokens_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trainers/invite/{code}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Карточка активного тренера или отказ. */
+        get: operations["trainers_invite_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -90,6 +141,26 @@ export interface components {
             weight: number | null;
             /** Активен */
             active: boolean;
+            goals: components["schemas"]["GoalResponse"][];
+        };
+        /** @description Пачка анкеты, которую бот отправляет одним запросом. */
+        ClientCreateRequest: {
+            telegram_user_id: number;
+            /** @default  */
+            telegram_username: string;
+            first_name: string;
+            last_name: string;
+            height: number;
+            /** Format: decimal */
+            weight: string;
+            goal_ids: number[];
+            invite_code: string;
+            idempotency_key: string;
+        };
+        /** @description Идентификатор и название цели. */
+        GoalResponse: {
+            id: number;
+            name: string;
         };
         /** @description Секрет токена обновления. */
         TrainerAuthRefreshRequest: {
@@ -109,7 +180,15 @@ export interface components {
         TrainerDetailResponse: {
             first_name: string;
             last_name: string;
-            readonly photo: string | null;
+            photo: string | null;
+            invite_link: string;
+        };
+        /** @description Имя, фамилия и адрес фото тренера, которому принадлежит код. */
+        TrainerInviteDetailResponse: {
+            id: number;
+            first_name: string;
+            last_name: string;
+            photo: string | null;
         };
     };
     responses: never;
@@ -164,6 +243,71 @@ export interface operations {
             };
         };
     };
+    clients_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ClientCreateRequest"];
+                "multipart/form-data": components["schemas"]["ClientCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Тело запроса не прошло валидацию. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Не удалось сохранить анкету клиента. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        detail: string;
+                    };
+                };
+            };
+        };
+    };
+    goals_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoalResponse"][];
+                };
+            };
+        };
+    };
     refresh_tokens_create: {
         parameters: {
             query?: never;
@@ -185,6 +329,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TrainerAuthResponse"];
+                };
+            };
+        };
+    };
+    trainers_invite_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainerInviteDetailResponse"];
                 };
             };
         };

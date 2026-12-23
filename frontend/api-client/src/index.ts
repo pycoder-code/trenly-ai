@@ -17,3 +17,5 @@ export function createApiClient(baseUrl: string, accessToken?: () => string | nu
   }
   return client;
 }
+
+export type { components } from "./schema";

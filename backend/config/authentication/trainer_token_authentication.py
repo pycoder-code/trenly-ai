@@ -1,14 +1,12 @@
 """Проверка токена доступа тренера."""
 
 import jwt
+from common.constants import INVALID_CREDENTIALS
 from django.conf import settings
 from jwt import InvalidTokenError
 from rest_framework.authentication import BaseAuthentication
 from rest_framework.exceptions import AuthenticationFailed
-
 from trainers.repositories import TrainerRepository
-
-INVALID_CREDENTIALS = 'Неверные учётные данные.'
 
 
 class TrainerPrincipal:

@@ -28,6 +28,8 @@ class Client(TimeStampedModel):
         blank=True,
     )
     active = models.BooleanField('активен', default=True)
+    idempotency_key = models.CharField('ключ идемпотентности', max_length=64, unique=True, null=True, blank=True)
+    goals = models.ManyToManyField('goals.Goal', verbose_name='цели', related_name='clients', blank=True)
 
     class Meta:
         """Название клиента в админке."""

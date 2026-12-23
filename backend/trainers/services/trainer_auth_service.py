@@ -4,6 +4,7 @@ import secrets
 
 import jwt
 from django.conf import settings
+from django.contrib.auth.hashers import check_password
 from django.utils import timezone
 
 from trainers.dto import TrainerAuthDto
@@ -17,7 +18,7 @@ class TrainerAuthService:
     def run(self, params: TrainerAuthDto) -> TokenPairEntity | None:
         """Пара токенов или пусто, если тренер не найден, заблокирован или пароль не подходит."""
         trainer = TrainerRepository().get_by_phone(params.phone)
-        if trainer is None or not trainer.is_active or not trainer.check_password(params.password):
+        if trainer is None or not trainer.is_active or not check_password(params.password, trainer.password_hash):
             return None
         return self._pair(trainer.id)
 

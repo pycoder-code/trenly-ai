@@ -1,10 +1,10 @@
 """Выдача пары токенов по телефону и паролю."""
 
+from common.constants import INVALID_CREDENTIALS
 from drf_spectacular.utils import extend_schema
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from trainers.api.authentication import INVALID_CREDENTIALS
 from trainers.api.serializers import TrainerAuthRequestSerializer, TrainerAuthResponseSerializer
 from trainers.dto import TrainerAuthDto
 from trainers.services import TrainerAuthService

@@ -3,6 +3,8 @@
 from dataclasses import dataclass
 from decimal import Decimal
 
+from goals.entities import GoalEntity
+
 
 @dataclass
 class ClientEntity:
@@ -18,3 +20,4 @@ class ClientEntity:
     height: int | None
     weight: Decimal | None
     active: bool
+    goals: tuple[GoalEntity, ...] = ()

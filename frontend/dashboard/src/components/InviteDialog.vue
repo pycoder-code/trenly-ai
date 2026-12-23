@@ -6,23 +6,31 @@ import { ref, watch } from "vue";
 import closeIcon from "../assets/login-close.svg";
 import trenlySymbol from "../assets/trenly-symbol.svg";
 
-const fish = "Рыбой";
-const inviteLink = "https://t.me/trenly_bot?start=7K4M9P";
+const caption = "Отправьте ссылку клиенту, чтобы он мог присоединиться к вам.";
 
 const open = defineModel<boolean>("open", { required: true });
+
+const props = defineProps<{
+  inviteLink: string;
+}>();
 const copied = ref(false);
+const failed = ref(false);
 
 watch(open, (value) => {
   if (!value) {
+    failed.value = false;
     copied.value = false;
   }
 });
 
 async function copy() {
+  failed.value = false;
+  copied.value = false;
   try {
-    await navigator.clipboard.writeText(inviteLink);
+    await navigator.clipboard.writeText(props.inviteLink);
   } catch {
-    // Буфер может быть закрыт: окно всё равно показывает, что текст скопирован.
+    failed.value = true;
+    return;
   }
   copied.value = true;
 }
@@ -49,7 +57,9 @@ async function copy() {
         </button>
       </div>
       <h2>Пригласить клиента</h2>
-      <p class="muted">{{ fish }}</p>
+      <p class="muted" aria-live="polite">
+        {{ failed ? "Не удалось скопировать ссылку. Скопируйте её вручную." : caption }}
+      </p>
       <label class="field">
         Ссылка-приглашение
         <input readonly :value="inviteLink" />

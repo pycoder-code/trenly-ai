@@ -76,6 +76,103 @@
                 }
             }
         },
+        "/api/clients/create/": {
+            "post": {
+                "operationId": "clients_create",
+                "description": "Создаёт клиента.",
+                "tags": [
+                    "clients"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ClientCreateRequest"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ClientCreateRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ClientCreateRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "BotService": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "No response body"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": {}
+                                }
+                            }
+                        },
+                        "description": "Тело запроса не прошло валидацию."
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "detail": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "detail"
+                                    ]
+                                }
+                            }
+                        },
+                        "description": "Не удалось сохранить анкету клиента."
+                    }
+                }
+            }
+        },
+        "/api/goals": {
+            "get": {
+                "operationId": "goals_list",
+                "description": "Все цели или пустой список.",
+                "tags": [
+                    "goals"
+                ],
+                "security": [
+                    {
+                        "BotService": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/GoalResponse"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
         "/api/refresh-tokens": {
             "post": {
                 "operationId": "refresh_tokens_create",
@@ -109,6 +206,42 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/TrainerAuthResponse"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/api/trainers/invite/{code}/": {
+            "get": {
+                "operationId": "trainers_invite_retrieve",
+                "description": "Карточка активного тренера или отказ.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "code",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "trainers"
+                ],
+                "security": [
+                    {
+                        "BotService": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TrainerInviteDetailResponse"
                                 }
                             }
                         },
@@ -188,14 +321,98 @@
                     "active": {
                         "type": "boolean",
                         "title": "Активен"
+                    },
+                    "goals": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/GoalResponse"
+                        }
                     }
                 },
                 "required": [
                     "active",
                     "first_name",
+                    "goals",
                     "id",
                     "phone",
                     "weight"
+                ]
+            },
+            "ClientCreateRequest": {
+                "type": "object",
+                "description": "Пачка анкеты, которую бот отправляет одним запросом.",
+                "properties": {
+                    "telegram_user_id": {
+                        "type": "integer",
+                        "minimum": 1
+                    },
+                    "telegram_username": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 32
+                    },
+                    "first_name": {
+                        "type": "string",
+                        "maxLength": 150
+                    },
+                    "last_name": {
+                        "type": "string",
+                        "maxLength": 150
+                    },
+                    "height": {
+                        "type": "integer",
+                        "maximum": 32767,
+                        "minimum": 1
+                    },
+                    "weight": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,4}(?:\\.\\d{0,1})?$"
+                    },
+                    "goal_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "maxItems": 2,
+                        "minItems": 1
+                    },
+                    "invite_code": {
+                        "type": "string",
+                        "maxLength": 6,
+                        "minLength": 6
+                    },
+                    "idempotency_key": {
+                        "type": "string",
+                        "maxLength": 64
+                    }
+                },
+                "required": [
+                    "first_name",
+                    "goal_ids",
+                    "height",
+                    "idempotency_key",
+                    "invite_code",
+                    "last_name",
+                    "telegram_user_id",
+                    "weight"
+                ]
+            },
+            "GoalResponse": {
+                "type": "object",
+                "description": "Идентификатор и название цели.",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name"
                 ]
             },
             "TrainerAuthRefreshRequest": {
@@ -254,12 +471,40 @@
                     },
                     "photo": {
                         "type": "string",
-                        "nullable": true,
-                        "readOnly": true
+                        "nullable": true
+                    },
+                    "invite_link": {
+                        "type": "string"
                     }
                 },
                 "required": [
                     "first_name",
+                    "invite_link",
+                    "last_name",
+                    "photo"
+                ]
+            },
+            "TrainerInviteDetailResponse": {
+                "type": "object",
+                "description": "Имя, фамилия и адрес фото тренера, которому принадлежит код.",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "first_name": {
+                        "type": "string"
+                    },
+                    "last_name": {
+                        "type": "string"
+                    },
+                    "photo": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "first_name",
+                    "id",
                     "last_name",
                     "photo"
                 ]
@@ -267,6 +512,10 @@
         },
         "securitySchemes": {
             "Bearer": {
+                "type": "http",
+                "scheme": "bearer"
+            },
+            "BotService": {
                 "type": "http",
                 "scheme": "bearer"
             }

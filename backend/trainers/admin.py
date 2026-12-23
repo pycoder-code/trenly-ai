@@ -5,9 +5,11 @@ from django.contrib import admin
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.password_validation import validate_password
 from django.core.files.storage import storages
+from django.db import transaction
 from django.db.models import Count
 
 from trainers.models import Trainer
+from trainers.services.trainer_invite_token_service import TrainerInviteTokenService
 
 PHOTO_CONTENT_TYPES = {'image/jpeg', 'image/png', 'image/webp'}
 
@@ -81,10 +83,18 @@ class TrainerAdmin(admin.ModelAdmin):
         return obj._client_count
 
     def save_model(self, request, obj, form, change):
-        """Сохраняет тренера и убирает прежний файл фото."""
-        previous = ''
-        if change and obj.pk:
-            previous = Trainer.objects.filter(pk=obj.pk).values_list('photo', flat=True).first() or ''
+        """Сохраняет тренера и назначает код приглашения при создании."""
+        if change:
+            self._save_existing_trainer(obj, form)
+            return
+
+        obj.password = make_password(form.cleaned_data['password1'])
+        obj.invite_token = TrainerInviteTokenService().run()
+        super().save_model(request, obj, form, change)
+
+    def _save_existing_trainer(self, obj: Trainer, form: TrainerAdminForm) -> None:
+        """Сохраняет изменения тренера и удаляет заменённое фото."""
+        previous = Trainer.objects.filter(pk=obj.pk).values_list('photo', flat=True).first() or ''
         raw_password = form.cleaned_data.get('password1') or None
         if raw_password:
             obj.password = make_password(raw_password)
@@ -92,5 +102,4 @@ class TrainerAdmin(admin.ModelAdmin):
         current = obj.photo.name or ''
         if previous and previous != current:
             storage = storages['trainer_photos']
-            if storage.exists(previous):
-                storage.delete(previous)
+            transaction.on_commit(lambda: storage.delete(previous), robust=True)

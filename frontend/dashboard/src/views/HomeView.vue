@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import Button from "primevue/button";
 import { computed, ref } from "vue";
-import { RouterLink } from "vue-router";
+import { RouterLink, useRoute } from "vue-router";
 
 import LoginDialog from "../components/LoginDialog.vue";
 import SiteFooter from "../components/SiteFooter.vue";
 import TrenlyMark from "../components/TrenlyMark.vue";
 import { useAuthStore } from "../stores/useAuthStore";
 
+const route = useRoute();
+const retry = computed(() => (route.query.retry === "ClientListView" ? "/clients" : "/dashboard"));
 const loginOpen = ref(false);
 const auth = useAuthStore();
 const logoTo = computed(() => (auth.accessToken ? { name: "DashboardView" } : { name: "HomeView" }));
@@ -20,6 +22,9 @@ const logoTo = computed(() => (auth.accessToken ? { name: "DashboardView" } : { 
       <Button label="Войти" class="enter" @click="loginOpen = true" />
     </header>
     <main class="hero">
+      <p v-if="route.query.retry" role="alert">
+        Не удалось восстановить доступ. <RouterLink :to="retry">Повторить</RouterLink>
+      </p>
       <h1>Всё для занятий.<br />В одном месте.</h1>
       <p>Расписание, клиенты и занятия — под рукой, без лишней рутины.</p>
       <Button label="Войти" class="enter" @click="loginOpen = true" />

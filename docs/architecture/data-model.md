@@ -14,6 +14,7 @@
 erDiagram
     Trainer ||--o{ Client : trainer
     Trainer ||--o{ RefreshToken : trainer
+    Client }o--o{ Goal : goals
     Trainer {
         bigint id PK
         string phone UK
@@ -21,6 +22,7 @@ erDiagram
         string first_name
         string last_name
         string photo "пусто или ключ объекта"
+        string invite_token UK "6 букв и цифр"
         string status "active или blocked"
         timestamptz created_at
         timestamptz updated_at
@@ -36,6 +38,14 @@ erDiagram
         int height "может быть пустым, см"
         decimal weight "может быть пустым, кг"
         boolean active "клиент активен, по умолчанию да"
+        string idempotency_key UK "может быть пустым"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    Goal {
+        bigint id PK
+        string name UK "код из GoalNames"
+        boolean active "цель доступна для выбора"
         timestamptz created_at
         timestamptz updated_at
     }
