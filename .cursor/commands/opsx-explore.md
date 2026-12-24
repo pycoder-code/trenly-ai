@@ -5,6 +5,9 @@ category: "Workflow"
 description: "Enter explore mode - think through ideas, investigate problems, clarify requirements"
 ---
 
+В Trenly следуй [правилам команд](../../docs/spec-driven-process.md#правила-команд-trenly). Сохрани статус Issue.
+Заверши исследование выводами и вопросами без реализации.
+
 Enter explore mode. Think deeply. Visualize freely. Follow the conversation wherever it goes.
 
 **IMPORTANT: Explore mode is for thinking, not implementing.** You may read files, search code, investigate the

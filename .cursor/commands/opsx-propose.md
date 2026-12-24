@@ -5,6 +5,10 @@ category: "Workflow"
 description: "Propose a new change - create it and generate all artifacts in one step"
 ---
 
+В Trenly следуй [правилам команд](../../docs/spec-driven-process.md#правила-команд-trenly). В аргументах
+`<change-id> #N` отдели номер дочерней Issue от имени. Сверь эпик и BR, установи статус `OpenSpec`. После подготовки
+артефактов остановись на ревью предложения.
+
 Propose a new change - create the change and generate all artifacts in one step.
 
 **Planning boundary**: This workflow creates planning artifacts only. The user request that selected or triggered this
@@ -228,7 +232,7 @@ After completing all artifacts, summarize:
 - Change name and location
 - List of artifacts created with brief descriptions, plus any conditional artifact you skipped and why
 - What's ready: "All artifacts needed for implementation are ready."
-- Prompt: "The artifacts are ready for review. When you are ready, run `/opsx-apply`."
+- Передай артефакты на ревью. После слияния предложения в main доступна `/opsx-apply <change-id>`.
 
 **Artifact Creation Guidelines**
 

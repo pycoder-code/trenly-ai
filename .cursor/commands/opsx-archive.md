@@ -5,6 +5,10 @@ category: "Workflow"
 description: "Archive a completed change in the experimental workflow"
 ---
 
+В Trenly следуй [правилам команд](../../docs/spec-driven-process.md#правила-команд-trenly). Проверь слияние и выкатку в
+prod до записи файлов. Проверь синхронизацию выпущенных дельт. Закрывай Issue и проверяй `Done` только после попадания
+архива в main и выполнения критериев.
+
 Archive a completed change in the experimental workflow.
 
 **Store selection:** If the user names a store (a store is a standalone OpenSpec repo registered on this machine) or the

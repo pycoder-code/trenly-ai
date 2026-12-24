@@ -1,16 +1,20 @@
 ---
 name: openspec-verify-change
 description:
-  Verify implementation matches OpenSpec change artifacts. Use when the user wants to validate that implementation is
-  complete, correct, and coherent before archiving. Also use when the user says "openspec verify" or "opsx verify".
+  /opsx-verify — Verify implementation matches OpenSpec change artifacts. Use when the user wants to validate that
+  implementation is complete, correct, and coherent before archiving. Also use when the user says "openspec verify" or
+  "opsx verify".
 allowed-tools: Bash(openspec:*)
 license: MIT
-compatibility: Requires openspec CLI.
 metadata:
+  compatibility: Requires openspec CLI.
   author: openspec
   version: "1.0"
   generatedBy: "1.17.0"
 ---
+
+В Trenly следуй [правилам команд](../../../docs/spec-driven-process.md#правила-команд-trenly). Верни отчёт с
+результатами тестов и проверки требований. Сохрани статус. После успешной проверки до PR предложи `/opsx-commit`.
 
 Verify that an implementation matches the change artifacts (specs, tasks, design).
 

@@ -3,7 +3,7 @@ schema: spec-driven
 context: |
   Trenly — сервис для персональных фитнес-тренеров и их клиентов.
   Тренер платит ежемесячную подписку и работает в веб-кабинете.
-  Клиент бесплатно работает только через Telegram-бота.
+  Клиент бесплатно работает в Telegram через бота и Mini App.
   В сервисе много тренеров, каждый видит только своих клиентов.
   Клиент подключён ровно к одному тренеру.
   У нового тренера пробный период со всеми функциями. Без активной подписки
@@ -12,8 +12,12 @@ context: |
   Пользователи в России: персональные данные хранятся в РФ (152-ФЗ).
   Платная подписка реализуется последней, после пилота с бесплатными тренерами.
   Монорепозиторий: docs/ — документация, backend/ — Django + DRF + PostgreSQL:
-  API кабинета и админка на Django Admin; frontend/ — Vue 3 + TypeScript
-  + PrimeVue: кабинет тренера; tg_bot/ — aiogram 3, чат клиента (ADR 0006).
+  API и админка на Django Admin; frontend/ — Vue 3 + TypeScript
+  + PrimeVue: кабинет тренера и Mini App клиента; tg_bot/ — aiogram 3, чат клиента (ADR 0006).
+  E3 — занятия в кабинете и боте. Реализация Mini App выделена в E4.
+  E5 — ежедневный дневник питания (BR-003), фото еды в боте и ручной ввод КБЖУ в Mini App.
+  E6 — журнал тренировок (BR-012), ручной ввод в Mini App и голосовой ввод в боте.
+  E7 — совет дня от ИИ-ассистента в боте (клиентская часть BR-008).
   Клиент API кабинета генерируется из OpenAPI (drf-spectacular). Бот вызывает
   внутренний API Django по HTTP и не подключается к PostgreSQL.
   Спецификации (specs/) — функциональные требования: поведение, проверяемое снаружи.
@@ -22,26 +26,35 @@ context: |
   Язык документов — русский. Ключевые слова формата OpenSpec
   (Requirement, Scenario, SHALL, MUST, WHEN, THEN, AND) остаются на английском.
 
+  Команды Cursor и правила GitHub описаны в docs/spec-driven-process.md.
+  Номер дочерней Issue в /opsx-propose <change-id> #N передаётся отдельно от имени изменения.
+  Перед /opsx-apply предложение проходит ревью и слияние в main.
+  После реализации следуют /opsx-verify и локальная /opsx-commit.
+  Синхронизация основных спецификаций и /opsx-archive выполняются после выкатки.
+
   Источники контекста:
   - процесс: docs/spec-driven-process.md
   - термины: docs/glossary.md
   - бизнес-требования: docs/business/requirements.md
   - архитектура: docs/architecture/
   - нефункциональные требования: docs/nfr/
+  - эпики и зависимости: docs/business/roadmap.md
+  - задачи: https://github.com/pycoder-code/trenly-ai/issues
+  - статусы и приоритеты: https://github.com/users/pycoder-code/projects/1
 
-  Планируемые capability (имена папок в openspec/specs/):
-  trainer-subscription (BR-001), client-onboarding (BR-002),
-  client-questionnaire (BR-003), nutrition-diary (BR-004),
-  nutrition-recommendations (BR-005), workouts-attendance (BR-006),
-  rewards (BR-007), notifications (BR-008), trainer-dashboard (BR-009),
-  journal-reports (BR-010), trainer-admin (BR-011).
+  Имена возможностей и связанные бизнес-требования:
+  client-onboarding (BR-001, BR-002), nutrition-diary (BR-003),
+  workouts-attendance (BR-004), trainer-dashboard (BR-005), trainer-admin (BR-006),
+  trainer-subscription (BR-007), daily-tip (BR-008), rewards (BR-009),
+  notifications (BR-010), journal-reports (BR-011), workout-log (BR-012).
 
 rules:
   proposal:
+    - В Why укажи ссылку на дочернюю GitHub Issue и ID её родительского эпика из docs/business/roadmap.md.
     - Указывай идентификаторы бизнес-требований (BR-xxx), которые закрывает изменение
-    - Перечисляй затронутые части: backend, frontend, tg_bot, docs
+    - "Перечисляй затронутые части: backend, frontend, tg_bot, docs"
   specs:
-    - Каждое требование содержит строку «Источник: BR-xxx»
+    - "Каждое требование содержит строку «Источник: BR-xxx»"
     - Сценарии описывай от лица конкретной роли (тренер, клиент или администратор)
     - Используй термины из docs/glossary.md
     - Учитывай ограничения доступа из docs/nfr/security.md и требования к данным из docs/nfr/privacy.md
@@ -53,7 +66,7 @@ rules:
     - Изменение постоянных моделей, полей или связей обновляет docs/architecture/data-model.md (erDiagram) в том же
       изменении
   tasks:
-    - Группируй задачи по частям: backend, frontend, tg_bot, docs
+    - "Группируй задачи по частям: backend, frontend, tg_bot, docs"
     - Задачи на API-контракт ставь перед задачами фронтенда и бота
     - Добавляй задачи на тесты для каждого сценария
     - Если меняются модели, поля или связи, добавь задачу обновить docs/architecture/data-model.md

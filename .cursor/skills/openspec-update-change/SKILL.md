@@ -1,18 +1,21 @@
 ---
 name: openspec-update-change
 description:
-  Update an OpenSpec change by revising its existing planning artifacts and keeping them coherent with one another. Use
-  when the user wants to revise a change's plan, fold new decisions into it, or reconcile its artifacts after an edit.
-  Also use when the user says "openspec update change" or "opsx update". If the user means the openspec update CLI
-  command, which refreshes generated files, run that command instead. Never edits code.
+  /opsx-update — Update an OpenSpec change by revising its existing planning artifacts and keeping them coherent with
+  one another. Use when the user wants to revise a change's plan, fold new decisions into it, or reconcile its artifacts
+  after an edit. Also use when the user says "openspec update change" or "opsx update". If the user means the openspec
+  update CLI command, which refreshes generated files, run that command instead. Never edits code.
 allowed-tools: Bash(openspec:*)
 license: MIT
-compatibility: Requires openspec CLI.
 metadata:
+  compatibility: Requires openspec CLI.
   author: openspec
   version: "1.0"
   generatedBy: "1.17.0"
 ---
+
+В Trenly следуй [правилам команд](../../../docs/spec-driven-process.md#правила-команд-trenly). Сохрани связь с Issue.
+Изменения согласованного поведения требуют повторного ревью до реализации.
 
 Revise a change's existing planning artifacts and keep them coherent. Never edit code.
 
@@ -149,7 +152,7 @@ This workflow revises artifacts that already exist; it never creates missing one
      `openspec instructions "<artifact-id>" --change "<name>" --json` for how to create it.
    - Change already implemented (tasks checked off / already applied) -> the code may no longer match the revised plan;
      suggest `/opsx-apply` to carry the delta into code.
-   - Everything done and implemented -> suggest `/opsx-archive`.
+   - Everything done and implemented -> suggest `/opsx-verify`.
 
 **Output**
 

@@ -5,6 +5,9 @@ category: "Workflow"
 description: "Update a change - revise existing planning artifacts and keep them coherent (Experimental)"
 ---
 
+В Trenly следуй [правилам команд](../../docs/spec-driven-process.md#правила-команд-trenly). Сохрани связь с Issue.
+Изменения согласованного поведения требуют повторного ревью до реализации.
+
 Revise a change's existing planning artifacts and keep them coherent. Never edit code.
 
 **Store selection:** If the user names a store (a store is a standalone OpenSpec repo registered on this machine) or the
@@ -140,7 +143,7 @@ This workflow revises artifacts that already exist; it never creates missing one
      `openspec instructions "<artifact-id>" --change "<name>" --json` for how to create it.
    - Change already implemented (tasks checked off / already applied) -> the code may no longer match the revised plan;
      suggest `/opsx-apply` to carry the delta into code.
-   - Everything done and implemented -> suggest `/opsx-archive`.
+   - Everything done and implemented -> suggest `/opsx-verify`.
 
 **Output**
 

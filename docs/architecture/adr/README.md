@@ -5,11 +5,11 @@
 
 - **ADR:** [0001](0001-record-architecture-decisions.md). **Решение:** Фиксировать архитектурные решения в ADR.
   **Нужно к:** E1. **Статус:** Принято
-- **ADR:** [0002](0002-photo-storage.md). **Решение:** Хранение фото еды в Yandex Object Storage. **Нужно к:** E3.
+- **ADR:** [0002](0002-photo-storage.md). **Решение:** Хранение фото еды в Yandex Object Storage. **Нужно к:** E5.
   **Статус:** Принято
 - **ADR:** [0003](0003-monorepo.md). **Решение:** Монорепозиторий. **Нужно к:** E1. **Статус:** Принято
 - **ADR:** [0004](0004-macros-recognition-openrouter.md). **Решение:** Распознавание КБЖУ через OpenRouter (Gemini 3.8
-  Flash). **Нужно к:** E3. **Статус:** Предложено
+  Flash). **Нужно к:** E5. **Статус:** Предложено
 - **ADR:** [0005](0005-tech-stack.md). **Решение:** Стек: Django + DRF, PostgreSQL, Django Admin, Vue 3. **Нужно к:**
   E1. **Статус:** Принято
 - **ADR:** [0006](0006-telegram-bot-aiogram.md). **Решение:** Telegram-бот: aiogram 3 и `aiogram_dialog` 2 в `tg_bot/`,

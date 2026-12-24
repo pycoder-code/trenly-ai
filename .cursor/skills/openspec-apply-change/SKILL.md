@@ -1,16 +1,21 @@
 ---
 name: openspec-apply-change
 description:
-  Implement tasks from an OpenSpec change. Use when the user wants to start implementing, continue implementation, or
-  work through tasks. Also use when the user says "openspec apply", "opsx apply", or "openspec implement".
+  /opsx-apply — Implement tasks from an OpenSpec change. Use when the user wants to start implementing, continue
+  implementation, or work through tasks. Also use when the user says "openspec apply", "opsx apply", or "openspec
+  implement".
 allowed-tools: Bash(openspec:*)
 license: MIT
-compatibility: Requires openspec CLI.
 metadata:
+  compatibility: Requires openspec CLI.
   author: openspec
   version: "1.0"
   generatedBy: "1.17.0"
 ---
+
+В Trenly следуй [правилам команд](../../../docs/spec-driven-process.md#правила-команд-trenly). Проверь слияние
+предложения в main и ветку `feature/<change-id>`. При начале реализации установи `In Progress`. Следующий этап —
+`/opsx-verify`.
 
 Implement tasks from an OpenSpec change.
 
@@ -187,8 +192,7 @@ Working on task 4/7: <task description>
 - [x] Task 2
 ...
 
-All tracked tasks are complete. Review or verify the change as appropriate
-before archiving. You can archive this change with `/opsx-archive`.
+Задачи выполнены. Следующий шаг — `/opsx-verify <change-id>`.
 ```
 
 **Output On Pause (Issue Encountered)**

@@ -1,17 +1,20 @@
 ---
 name: openspec-explore
 description:
-  Enter OpenSpec explore mode - a thinking partner for exploring ideas, investigating problems, and clarifying
-  requirements in a project that uses OpenSpec. Use when the user wants to think through something before or during an
-  OpenSpec change. Also use when the user says "openspec explore" or "opsx explore".
+  /opsx-explore — Enter OpenSpec explore mode - a thinking partner for exploring ideas, investigating problems, and
+  clarifying requirements in a project that uses OpenSpec. Use when the user wants to think through something before or
+  during an OpenSpec change. Also use when the user says "openspec explore" or "opsx explore".
 allowed-tools: Bash(openspec:*)
 license: MIT
-compatibility: Requires openspec CLI.
 metadata:
+  compatibility: Requires openspec CLI.
   author: openspec
   version: "1.0"
   generatedBy: "1.17.0"
 ---
+
+В Trenly следуй [правилам команд](../../../docs/spec-driven-process.md#правила-команд-trenly). Сохрани статус Issue.
+Заверши исследование выводами и вопросами без реализации.
 
 Enter explore mode. Think deeply. Visualize freely. Follow the conversation wherever it goes.
 

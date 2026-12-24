@@ -5,6 +5,9 @@ category: "Workflow"
 description: "Implement tasks from an OpenSpec change (Experimental)"
 ---
 
+В Trenly следуй [правилам команд](../../docs/spec-driven-process.md#правила-команд-trenly). Проверь слияние предложения
+в main и ветку `feature/<change-id>`. При начале реализации установи `In Progress`. Следующий этап — `/opsx-verify`.
+
 Implement tasks from an OpenSpec change.
 
 **Store selection:** If the user names a store (a store is a standalone OpenSpec repo registered on this machine) or the
@@ -180,8 +183,7 @@ Working on task 4/7: <task description>
 - [x] Task 2
 ...
 
-All tracked tasks are complete. Review or verify the change as appropriate
-before archiving. You can archive this change with `/opsx-archive`.
+Задачи выполнены. Следующий шаг — `/opsx-verify <change-id>`.
 ```
 
 **Output On Pause (Issue Encountered)**

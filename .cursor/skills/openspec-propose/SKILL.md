@@ -1,17 +1,21 @@
 ---
 name: openspec-propose
 description:
-  Propose a new OpenSpec change with all artifacts generated in one step. Use when the user wants to quickly describe
-  what they want to build and get a complete proposal with design, specs, and tasks ready for implementation. Also use
-  when the user says "openspec propose" or "opsx propose".
+  /opsx-propose — Propose a new OpenSpec change with all artifacts generated in one step. Use when the user wants to
+  quickly describe what they want to build and get a complete proposal with design, specs, and tasks ready for
+  implementation. Also use when the user says "openspec propose" or "opsx propose".
 allowed-tools: Bash(openspec:*)
 license: MIT
-compatibility: Requires openspec CLI.
 metadata:
+  compatibility: Requires openspec CLI.
   author: openspec
   version: "1.0"
   generatedBy: "1.17.0"
 ---
+
+В Trenly следуй [правилам команд](../../../docs/spec-driven-process.md#правила-команд-trenly). В аргументах
+`<change-id> #N` отдели номер дочерней Issue от имени. Сверь эпик и BR, установи статус `OpenSpec`. После подготовки
+артефактов остановись на ревью предложения.
 
 Propose a new change - create the change and generate all artifacts in one step.
 
@@ -235,7 +239,7 @@ After completing all artifacts, summarize:
 - Change name and location
 - List of artifacts created with brief descriptions, plus any conditional artifact you skipped and why
 - What's ready: "All artifacts needed for implementation are ready."
-- Prompt: "The artifacts are ready for review. When you are ready, run `/opsx-apply` or ask me to apply this change."
+- Передай артефакты на ревью. После слияния предложения в main доступна `/opsx-apply <change-id>`.
 
 **Artifact Creation Guidelines**
 

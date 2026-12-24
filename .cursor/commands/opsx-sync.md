@@ -5,6 +5,9 @@ category: "Workflow"
 description: "Sync delta specs from a change to main specs"
 ---
 
+В Trenly следуй [правилам команд](../../docs/spec-driven-process.md#правила-команд-trenly). Синхронизируй только
+выпущенные изменения. Оставь изменение активным и Issue открытой.
+
 Sync delta specs from a change to main specs.
 
 This is an **agent-driven** operation - you will read delta specs and directly edit main specs to apply the changes.
@@ -290,7 +293,7 @@ Updated main specs:
 - Created new spec file
 - Added requirement: "Another Feature"
 
-Main specs are now updated. The change remains active - archive when implementation is complete.
+Основные спецификации обновлены. Изменение остаётся активным.
 ```
 
 **Guardrails**

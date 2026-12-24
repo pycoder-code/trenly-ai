@@ -1,15 +1,18 @@
 ---
 name: commit
 description:
-  Коммитит доработку OpenSpec на ветке feature/<change-id> и открывает pull request в main. Use when the user says "opsx
-  commit", "скилл commit", "закоммить и создай MR", "commit и MR в main", or asks to commit a finished OpenSpec change
-  and open a merge request into the main branch.
+  /opsx-commit — Коммитит доработку OpenSpec на ветке feature с именем изменения и открывает pull request в main. Use
+  when the user says "opsx commit", "скилл commit", "закоммить и создай MR", "commit и MR в main", or asks to commit a
+  finished OpenSpec change and open a merge request into the main branch.
 ---
+
+В Trenly следуй [правилам команд](../../../docs/spec-driven-process.md#правила-команд-trenly). Проверь отчёт
+`/opsx-verify`, используй `Refs #N` и установи `Review` после открытия PR реализации.
 
 # Commit
 
-Коммит готовой доработки и pull request в `main`. Ветку этот скилл не создаёт: `feature/<change-id>` уже есть до
-`/opsx:apply`.
+Коммит готовой доработки и pull request в `main`. Ветку этот скилл не создаёт: `feature/<change-id>` создаётся при
+первом запуске `/opsx-apply`.
 
 На GitHub merge request — это pull request. База — `main`.
 
@@ -51,7 +54,8 @@ description:
 
 5. `git status` после коммита.
 6. `git push -u origin HEAD`.
-7. Если pull request этой ветки уже есть, вернуть его URL:
+7. Возьми номер дочерней Issue из `proposal.md`. В описании PR подставь его вместо `N` в `Refs #N`. Если pull request
+   этой ветки уже есть, вернуть его URL:
 
    ```bash
    gh pr view --json url --jq .url
@@ -61,14 +65,20 @@ description:
 
    ```bash
    gh pr create --base main --title "краткое название" --body "$(cat <<'EOF'
-   ## Summary
-   - зачем доработка
+   Refs #N
 
-   ## Test plan
-   - [ ] что проверить
+   ## Изменение
+   - зачем доработка и ссылка на proposal.md
+
+   ## Проверки
+   - выполненные проверки, их результаты и оставшиеся ограничения
 
    EOF
    )"
    ```
 
-В ответе пользователю дать URL pull request.
+8. Проверь ссылку на задачу и переведи её в `Review` по
+   [процессу](../../../docs/spec-driven-process.md#задачи-и-статусы). Это относится и к ранее открытому PR реализации.
+   Проверь статус в проекте.
+
+В ответе пользователю дай URL pull request и сообщи статус задачи.

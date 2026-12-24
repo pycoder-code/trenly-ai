@@ -5,6 +5,9 @@ category: "Workflow"
 description: "Verify implementation matches change artifacts before archiving"
 ---
 
+В Trenly следуй [правилам команд](../../docs/spec-driven-process.md#правила-команд-trenly). Верни отчёт с результатами
+тестов и проверки требований. Сохрани статус. После успешной проверки до PR предложи `/opsx-commit`.
+
 Verify that an implementation matches the change artifacts (specs, tasks, design).
 
 **Store selection:** If the user names a store (a store is a standalone OpenSpec repo registered on this machine) or the

@@ -1,16 +1,21 @@
 ---
 name: openspec-archive-change
 description:
-  Archive a completed OpenSpec change in the experimental workflow. Use when the user wants to finalize and archive a
-  change after implementation is complete. Also use when the user says "openspec archive" or "opsx archive".
+  /opsx-archive — Archive a completed OpenSpec change in the experimental workflow. Use when the user wants to finalize
+  and archive a change after implementation is complete. Also use when the user says "openspec archive" or "opsx
+  archive".
 allowed-tools: Bash(openspec:*)
 license: MIT
-compatibility: Requires openspec CLI.
 metadata:
+  compatibility: Requires openspec CLI.
   author: openspec
   version: "1.0"
   generatedBy: "1.17.0"
 ---
+
+В Trenly следуй [правилам команд](../../../docs/spec-driven-process.md#правила-команд-trenly). Проверь слияние и выкатку
+в prod до записи файлов. Проверь синхронизацию выпущенных дельт. Закрывай Issue и проверяй `Done` только после попадания
+архива в main и выполнения критериев.
 
 Archive a completed change in the experimental workflow.
 
